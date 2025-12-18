@@ -1,0 +1,65 @@
+<div class="container">
+  <h2>Consulta de Deputados por Partido</h2>
+
+  <form [formGroup]="buscaForm" (ngSubmit)="onSubmit()" class="form-busca">
+    <label for="siglaPartido">Sigla do Partido:</label>
+    
+    <input 
+      id="siglaPartido" 
+      type="text" 
+      formControlName="siglaPartido" 
+      placeholder="Ex: PT, PL, PSDB"
+    >
+
+    @if (siglaPartidoControl?.invalid && (siglaPartidoControl?.dirty || siglaPartidoControl?.touched)) {
+      <div class="alerta-erro">
+        @if (siglaPartidoControl?.errors?.['required']) {
+          <p>A sigla do partido é **obrigatória**.</p>
+        }
+        @if (siglaPartidoControl?.errors?.['minlength']) {
+          <p>A sigla deve ter no mínimo 2 caracteres.</p>
+        }
+      </div>
+    }
+
+    <button type="submit" [disabled]="buscaForm.invalid || isLoading">
+      {{ isLoading ? 'Buscando...' : 'Buscar Deputados' }}
+    </button>
+  </form>
+
+  <hr>
+
+  @if (isLoading) {
+    <div class="status-mensagem">
+      Buscando dados na API da Câmara...
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alerta-erro status-mensagem">
+      🛑 {{ errorMessage }}
+    </div>
+  }
+
+  @if (deputados.length > 0) {
+    <h3>Resultados ({{ deputados.length }} encontrados)</h3>
+    <div class="lista-deputados">
+      @for (deputado of deputados; track deputado.id) {
+        <div class="deputado-card">
+          <img [src]="deputado.urlFoto" alt="Foto de {{ deputado.nome }}" class="foto-deputado">
+          <div class="info">
+            <strong>{{ deputado.nome }}</strong>
+            <p>Partido: {{ deputado.siglaPartido }}</p>
+            <p>Estado: {{ deputado.siglaUf }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  }
+  
+  @if (!isLoading && !errorMessage && deputados.length === 0) {
+    <div class="status-mensagem">
+      Use o campo acima para iniciar a consulta.
+    </div>
+  }
+</div>
